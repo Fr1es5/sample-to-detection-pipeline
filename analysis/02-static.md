@@ -7,7 +7,7 @@
 | Stub | AlgorithmAES, ClientSocket, Helper, Main, Messages, Uninstaller|
 
 ### Entrypoint: 
-Stub.Stub.Main (todo: find the address)
+Stub.Stub.Main 
 
 Classes and method names are readable 
 
@@ -73,6 +73,27 @@ Based on what the C2 server has sent, the `Messages` class receives it and handl
 This class particularly confirms remote code execution, a DDoS functionality, Screenshot exfiltration, Registry based plugin storage and execution. 
 
 ### Defense evasion checks
-Defense Exclusion are directly visible through the `Main` class: the `Add-MpPreference` executes on the current process. 
-No registry persistence was seen, however the malware seem to create its custom registry sub key where it would store its plugins
-Malware self deletes through the `Uninstaller` class but only if the C2 server sent the `uninstall` command.
+Defense Exclusion are directly visible through the `Main` class: the `Add-MpPreference` executes on the current process. Found in the Main.Exclusions method.
+No registry persistence was seen, however the malware seems to create its custom registry sub key where it would store its plugins
+Malware self deletes through the `Uninstaller` class but only if the C2 server sent the `uninstall` command. Found in the Messages.Read method and the Uninstaller class directly.
+Malware also sends all the content of the "\\drivers\etc\hosts" to the C2 server and modifies it according to the C2 server message arguments. Found in the Messages.Read method.
+When the server sends the command `Offline Get` the malware responds with `OfflineKeylogger Not Enabled`
+The malware sends a base64 version of the screenshot + appended values (SPL value and the Helper.ID() value) to the C2  server after it sends the command `$Cap`. Found in the Messages.Read method 
+
+
+### Updated Hypotheses: 
+- The base64 blobs are the encrypted config (C2, port, mutex) | confirmed
+- The sample connects to a C2 over a raw TCP socket | confirmed
+- It receives a command set from the C2 (`RunShell`, `StartDDos`, ...) | confirmed
+- It runs PowerShell to add Defender exclusions |  confirmed
+- It persists through the registry | open 
+- It deletes itself using a batch file | confirmed
+- It modifies the hosts file | confirmed
+- It queries installed antivirus via WMI 
+- It loads plugins or .NET assemblies sent by the C2 | confirmed + stores it in a custom registry sub key
+- It includes an offline keylogger | rejected
+
+### Open questions for dynamic analysis: 
+What is the behavior of the C2 server?
+Observe if the malware has anti sandboxing behavior, as nothing in the decompiling code shows it 
+Observe whether there is a worm behavior or not

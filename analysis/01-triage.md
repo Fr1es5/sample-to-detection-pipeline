@@ -197,6 +197,6 @@ PE structure:
 - Which path and process name are passed to the Defender exclusion?
 - What is the mutex name, and where is it generated?
 - Does the sample behave differently without a real C2 (INetSim only)?
-- Which of the three network hints (HTTP POST, raw socket, DNS) is the
-  actual C2 channel?
+- Which of the three network hints (HTTP POST, raw socket, DNS) is the actual C2 channel?
+
 
